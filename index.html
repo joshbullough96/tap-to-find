@@ -1,0 +1,60 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tap To Find - Hidden Word Game</title>
+    <link href="styles.css" rel="stylesheet" />
+    <!-- SweetAlert2 (Bootstrap 5 theme) -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-4/bootstrap-4.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="setup">
+        <h1>Tap To Find</h1>
+        <p>Select a sound and part of speech to begin.</p>
+        <div>
+            <!--<select id="soundType">
+                <option value="">Sound Type</option>-->
+                <!--make dynamice-->
+                <!--<option>R</option>
+                <option>L</option>
+                <option>S</option>
+                <option>TH (Voiceless)</option>
+                <option>TH (Voiced)</option>
+                <option>SH</option>
+                <option>CH</option>
+                <option>K</option>
+                <option>G</option>
+                <option>P</option>
+                <option>T</option>
+            </select>
+            <select id="partOfSpeech">
+                <option value="">Part of Speech</option>-->
+                <!--make dynamice-->
+                <!--<option>Noun</option>
+                <option>Verb</option>
+                <option>Adjective</option>
+            </select>-->
+            <select id="sticker">
+                <!--make dynamice-->
+                <option value="">Choose item</option>-->
+                <option value="Robot">Robot</option>
+                <option value="Chicken">Chicken</option>
+                <option value="Unicorn">Unicorn</option>
+            </select>
+        </div>
+        <button id="startGame">Start Game</button>
+    </div>
+
+    <div id="gameArea"></div>
+
+    <div id="popup">
+        <h2 id="popupWord"></h2>
+        <img id="popupImage" src="" alt="Word Image" />
+        <br />
+        <button id="closePopup" class="btn btn-secondary mt-3">Close</button>
+    </div>
+</body>
+</html>
+<script src="script.js"></script>
