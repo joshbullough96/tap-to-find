@@ -23,7 +23,7 @@ export async function startAnimation() {
     // keep going until we are out of time
     async function doAnimation() {
         if (Date.now() < end) {
-            await delay(85);
+            await delay(95);
             requestAnimationFrame(frame);
             doAnimation();
         }
