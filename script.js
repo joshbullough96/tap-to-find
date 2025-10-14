@@ -1,3 +1,5 @@
+import { startAnimation } from './confetti.js';
+
 const testData = [
     { sticker: 'Robot', image: './Images/robot-7615434_1280.png', phrase: 'Beep beep boop, you found me!' },
     { sticker: 'Chicken', image: './Images/chicken-2521141_1280.png', phrase: 'Cluck cluck, you found me!' },
@@ -116,6 +118,7 @@ function showWord(sticker) {
         popupWord.textContent = "Hmmm... no matches here! Let’s try something else!";
         popupImage.src = '';
     } else {
+        startAnimation();
         const randomWord = options[Math.floor(Math.random() * options.length)];
         popupWord.textContent = randomWord.phrase;
         popupImage.src = randomWord.image;
