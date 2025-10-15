@@ -1,11 +1,6 @@
 import { startAnimation } from './confetti.js';
 
-const testData = [
-    { sticker: 'Robot', image: './Images/robot-7615434_1280.png', phrase: 'Beep beep boop, you found me!' },
-    { sticker: 'Chicken', image: './Images/chicken-2521141_1280.png', phrase: 'Cluck cluck, you found me!' },
-    { sticker: 'Unicorn', image: './Images/unicorn-9567240_1280.png', phrase: 'How magical, you found me!' }
-];
-
+let stickerData = [];
 const startBtn = document.getElementById('startGame');
 const setupDiv = document.getElementById('setup');
 const gameArea = document.getElementById('gameArea');
@@ -13,24 +8,6 @@ const popup = document.getElementById('popup');
 const popupWord = document.getElementById('popupWord');
 const popupImage = document.getElementById('popupImage');
 const closePopup = document.getElementById('closePopup');
-
-startBtn.addEventListener('click', () => {
-    const sticker = document.getElementById('sticker').value;
-
-    if (!sticker) { //!sound || !pos
-        Swal.fire({
-          icon: 'warning',
-          title: 'Hold on!',
-          text: 'Please select both a sticker before starting.',
-          confirmButtonColor: '#7b4bff'
-        });
-        return;
-    }
-
-    setupDiv.style.display = 'none';
-    gameArea.style.display = 'block';
-    generateHiddenSpots(sticker);
-});
 
 // Simplified to use only sticker for this version
 //function generateHiddenSpots(sticker) {
@@ -57,7 +34,56 @@ startBtn.addEventListener('click', () => {
 //        gameArea.appendChild(spot);
 //    }
 //}
-function generateHiddenSpots(sticker) {
+
+init();
+
+async function init() {
+
+    try {
+        addEventListeners();
+        loadAndBuildOptions();
+    } catch (error) {
+        console.error("Error adding event listeners:", error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Oops...',
+            text: 'There was an error setting up the game. Please refresh the page.',
+            confirmButtonColor: '#7b4bff'
+        });
+    }    
+
+}
+
+async function loadAndBuildOptions() {
+    const sheet = {
+        spreadsheet: 'WordBank',
+        sheetName: 'Sheet3'
+    };
+
+    const data = await fetchData(sheet);
+
+    const rows = data.values.slice(1); // Skip header row
+
+    stickerData = rows.map(x => {
+        return { sticker: x[0], image: x[1], phrase: x[2] }
+    });
+
+    const sticker = document.getElementById('sticker');
+    stickerData.forEach(item => {
+        const option = document.createElement('option')
+        option.value = item.sticker;
+        option.innerText = item.sticker;
+        sticker.appendChild(option);
+    });
+}
+
+async function fetchData(sheet) {
+    const res = await fetch(`https://getsheet.josh-bullough12.workers.dev?spreadsheet=${sheet.spreadsheet}&sheet=${sheet.sheetName}`);
+    const json = await res.json();
+    return json;
+}
+
+function generateHiddenSpots() {
     const spotSize = 100; // pixel size of each hidden spot
     const numberOfSpots = 15;
     const maxAttempts = 1000; // safety net to prevent infinite loops
@@ -102,7 +128,7 @@ function generateHiddenSpots(sticker) {
         //spot.style.height = `${spotSize}px`;
 
         if (i === hiddenIndex) {
-            spot.addEventListener('click', () => showWord(sticker));
+            spot.addEventListener('click', () => showWord());
         } else {
             spot.addEventListener('click', () => spot.classList.add('selected'));
         }
@@ -111,21 +137,39 @@ function generateHiddenSpots(sticker) {
     }
 }
 
+function initPopup(sticker) {
+    const choice = stickerData.find(item => item.sticker === sticker);
+    popupWord.textContent = choice.phrase;
+    popupImage.src = choice.image;
+}
 
-function showWord(sticker) {
-    const options = testData.filter(item => item.sticker === sticker);
-    if (options.length === 0) {
-        popupWord.textContent = "Hmmm... no matches here! Let’s try something else!";
-        popupImage.src = '';
-    } else {
-        startAnimation();
-        const randomWord = options[Math.floor(Math.random() * options.length)];
-        popupWord.textContent = randomWord.phrase;
-        popupImage.src = randomWord.image;
-    }
+function showWord() {
+    startAnimation();
     popup.style.display = 'block';
 }
 
-closePopup.addEventListener('click', () => {
-    popup.style.display = 'none';
-});
+function addEventListeners() {
+    // Add any additional event listeners here if needed
+    startBtn.addEventListener('click', () => {
+        const sticker = document.getElementById('sticker').value;
+
+        if (!sticker) { //!sound || !pos
+            Swal.fire({
+                icon: 'warning',
+                title: 'Hold on!',
+                text: 'Please select both a sticker before starting.',
+                confirmButtonColor: '#7b4bff'
+            });
+            return;
+        }
+
+        setupDiv.style.display = 'none';
+        gameArea.style.display = 'block';
+        generateHiddenSpots();
+        initPopup(sticker);
+    });
+
+    closePopup.addEventListener('click', () => {
+        popup.style.display = 'none';
+    });
+}
