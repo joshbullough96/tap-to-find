@@ -38,49 +38,55 @@ const closePopup = document.getElementById('closePopup');
 init();
 
 async function init() {
-
+    startBtn.disabled = true;
+    addEventListeners();
     try {
-        addEventListeners();
-        loadAndBuildOptions();
+        await loadAndBuildOptions();
+        startBtn.disabled = stickerData.length === 0;
+        if (!stickerData.length) {
+            document.getElementById('sticker').options[0].textContent = 'No stickers available';
+        }
     } catch (error) {
-        console.error("Error adding event listeners:", error);
+        console.error('Could not load stickers:', error);
         Swal.fire({
             icon: 'error',
-            title: 'Oops...',
-            text: 'There was an error setting up the game. Please refresh the page.',
+            title: 'Could not load stickers',
+            text: 'Please refresh the page to try again.',
             confirmButtonColor: '#7b4bff'
         });
-    }    
-
+    }
 }
 
 async function loadAndBuildOptions() {
-    const sheet = {
-        spreadsheet: 'WordBank',
-        sheetName: 'Sheet3'
-    };
-
-    const data = await fetchData(sheet);
-
-    const rows = data.values.slice(1); // Skip header row
-
-    stickerData = rows.map(x => {
-        return { sticker: x[0], image: x[1], phrase: x[2] }
-    });
-
-    const sticker = document.getElementById('sticker');
+    const api = document.querySelector('meta[name="tap-to-find-sticker-api"]')?.content.trim();
+    let rows;
+    if (api) {
+        const url = new URL('/stickers', api);
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Sticker service returned ' + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('Sticker service returned an invalid list');
+        rows = data.filter(item => item && typeof item.id === 'string' &&
+            /^[A-Za-z0-9_-]{1,128}$/.test(item.id) && typeof item.sticker === 'string' &&
+            typeof item.phrase === 'string' && item.image === '/images/' + item.id)
+            .map(item => ({ ...item, image: new URL(item.image, url).href }));
+    } else {
+        // Keep the current catalog until the dedicated backend is ready.
+        const response = await fetch('https://getsheet.josh-bullough12.workers.dev?spreadsheet=WordBank&sheet=Sheet3');
+        if (!response.ok) throw new Error('Existing catalog returned ' + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data.values)) throw new Error('Existing catalog returned an invalid list');
+        rows = data.values.slice(1).map((row, index) =>
+            ({ id: 'legacy-' + index, sticker: row[0], image: row[1], phrase: row[2] }));
+    }
+    stickerData = rows.filter(item => item.sticker && item.image);
+    const select = document.getElementById('sticker');
     stickerData.forEach(item => {
-        const option = document.createElement('option')
-        option.value = item.sticker;
-        option.innerText = item.sticker;
-        sticker.appendChild(option);
+        const option = document.createElement('option');
+        option.value = item.id;
+        option.textContent = item.sticker;
+        select.appendChild(option);
     });
-}
-
-async function fetchData(sheet) {
-    const res = await fetch(`https://getsheet.josh-bullough12.workers.dev?spreadsheet=${sheet.spreadsheet}&sheet=${sheet.sheetName}`);
-    const json = await res.json();
-    return json;
 }
 
 function generateHiddenSpots() {
@@ -137,8 +143,7 @@ function generateHiddenSpots() {
     }
 }
 
-function initPopup(sticker) {
-    const choice = stickerData.find(item => item.sticker === sticker);
+function initPopup(choice) {
     popupWord.textContent = choice.phrase;
     popupImage.src = choice.image;
 }
@@ -151,13 +156,13 @@ function showWord() {
 function addEventListeners() {
     // Add any additional event listeners here if needed
     startBtn.addEventListener('click', () => {
-        const sticker = document.getElementById('sticker').value;
+        const sticker = stickerData.find(item => item.id === document.getElementById('sticker').value);
 
         if (!sticker) { //!sound || !pos
             Swal.fire({
                 icon: 'warning',
                 title: 'Hold on!',
-                text: 'Please select both a sticker before starting.',
+                text: 'Please choose a sticker before starting.',
                 confirmButtonColor: '#7b4bff'
             });
             return;
