@@ -1,0 +1,6 @@
+name = "tap-to-find-stickers"
+main = "src/worker.mjs"
+compatibility_date = "2026-12-10"
+
+# Configure GOOGLE_SHEET_ID, GOOGLE_DRIVE_FOLDER_ID, GOOGLE_CLIENT_EMAIL,
+# and GOOGLE_PRIVATE_KEY out of band. Never commit credential files.
