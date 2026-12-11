@@ -4,16 +4,23 @@ import { runInNewContext } from "node:vm";
 import { test } from "node:test";
 
 const js = readFileSync(new URL("../../script.js",import.meta.url),"utf8")
-  .replace(/^import .*?;\r?\n/,"")
+  .replace(/^[\s\S]*?(?=let stickerData)/, "const celebrationAnimation = Promise.resolve();\n")
   .replace(/\ninit\(\);/,"\nready = init();");
 for (const enabled of [false,true]) {
   test((enabled?"Dedicated":"Legacy")+" catalog populates the dropdown and picks the correct duplicate display name", async () => {
     const elements = new Map();
-    const node = () => ({ options:[{}], style:{}, appendChild(x){this.options.push(x)},
-      classList:{add(){}}, addEventListener(type, listener){this[type]=listener} });
+    const node = () => ({
+      options:[{}], children:[], style:{}, disabled:true, paused:true, readyState:1,
+      setAttribute(){}, focus(){}, pause(){},
+      get firstElementChild(){return this.children[0] || {focus(){}}},
+      appendChild(x){this.options.push(x);this.children.push(x)},
+      replaceChildren(){this.children=[]},
+      classList:{add(){}}, addEventListener(type, listener){this[type]=listener}
+    });
     const document = {getElementById(id){ if(!elements.has(id)) elements.set(id,node());return elements.get(id); },
       querySelector(){return {content:enabled?"https://stickers.example.test":""}}, createElement:node};
     const context = {document,ready:null,URL,window:{innerWidth:900,innerHeight:700},console,
+      ResizeObserver:class { observe(){} }, HTMLMediaElement:{HAVE_NOTHING:0},
       Swal:{fire(){ throw Error("Unexpected load error"); }},
       fetch:async url=>{
         assert.equal(new URL(url).hostname,enabled?"stickers.example.test":"getsheet.josh-bullough12.workers.dev");

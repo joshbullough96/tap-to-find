@@ -1,4 +1,9 @@
-import { startAnimation } from './confetti.js';
+const confettiUrl = new URL('./confetti.js', import.meta.url);
+// Use the same build version for the module dependency as for the entry point.
+confettiUrl.search = new URL(import.meta.url).search;
+const celebrationAnimation = import(confettiUrl.href).catch(error => {
+    console.warn('Celebration animation did not load:', error);
+});
 
 let stickerData = [];
 const startBtn = document.getElementById('startGame');
@@ -187,7 +192,7 @@ function showWord() {
     gameArea.inert = true;
     popup.style.display = 'block';
     playAgainBtn.focus();
-    startAnimation();
+    celebrationAnimation.then(module => module?.startAnimation());
 }
 
 function updateSoundToggle() {
