@@ -39,34 +39,65 @@ button {
     }
 
 #gameArea {
+    --columns: 5;
+    --rows: 3;
+    --board-height: 80vh;
+    --board-height: 80svh;
     display: none;
     width: 90vw;
-    height: 80vh;
+    height: var(--board-height);
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+    place-items: center;
     background-color: #8a2be2;
     border-radius: 16px;
-    position: relative;
     margin-top: 20px;
     overflow: hidden;
 }
 
 .hiddenSpot {
-    position: absolute;
-    width: 100px;
-    height: 100px;
+    box-sizing: border-box;
+    width: min(100px, calc(90vw / var(--columns) * .72), calc(var(--board-height) / var(--rows) * .72));
+    aspect-ratio: 1;
+    padding: 0;
+    margin: 0;
     border-radius: 50%;
+    transform: translate(var(--shift-x), var(--shift-y));
     background-color: rgba(255, 255, 255, 0.2);
     transition: background-color 0.3s;
-    cursor: pointer;
 }
 
-    .hiddenSpot.selected {
-        background-color: rgba(255, 255, 255, 0.7);
-    }
+.hiddenSpot:hover {
+    background-color: rgba(255, 255, 255, 0.35);
+}
 
+.hiddenSpot.selected {
+    background-color: rgba(255, 255, 255, 0.7);
+}
 
-/* Popup */
+.hiddenSpot:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 2px;
+}
+
+#soundToggle {
+    position: fixed;
+    z-index: 2;
+    top: .5rem;
+    right: .5rem;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 1.25rem;
+}
+
 #popup {
-    width: 50vw;
+    box-sizing: border-box;
+    width: min(440px, calc(100vw - 2rem));
+    max-height: 85vh;
+    max-height: 85svh;
+    overflow-y: auto;
     display: none;
     position: fixed;
     top: 50%;
@@ -80,30 +111,40 @@ button {
     text-align: center;
 }
 
-    #popup img {
-        width: 120px;
-        height: 120px;
-        object-fit: contain;
-        margin-top: 10px;
-    }
-
-#closePopup {
+#popup img {
+    width: 120px;
+    height: 120px;
+    max-height: 30vh;
+    object-fit: contain;
     margin-top: 10px;
-    border: none;
-    background-color: #6a0dad;
-    color: white;
-    border-radius: 8px;
-    cursor: pointer;
-    max-width: 170px;
+}
+
+.roundActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 10px;
+}
+
+.roundActions button {
+    flex: 1 1 125px;
+    width: auto;
+    margin: 0;
+}
+
+#chooseSticker {
+    background-color: #673da0;
+}
+
+@media (orientation: portrait) {
+    #gameArea {
+        --columns: 3;
+        --rows: 5;
+    }
 }
 
 @media (max-width: 768px) {
     h1 {
         font-size: 1.5rem;
-    }
-
-    .hiddenSpot {
-        width: 50px;
-        height: 50px;
     }
 }

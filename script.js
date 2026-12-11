@@ -7,44 +7,33 @@ const gameArea = document.getElementById('gameArea');
 const popup = document.getElementById('popup');
 const popupWord = document.getElementById('popupWord');
 const popupImage = document.getElementById('popupImage');
-const closePopup = document.getElementById('closePopup');
+const stickerSelect = document.getElementById('sticker');
+const surpriseBtn = document.getElementById('surpriseMe');
+const playAgainBtn = document.getElementById('playAgain');
+const chooseStickerBtn = document.getElementById('chooseSticker');
+const soundToggle = document.getElementById('soundToggle');
+const celebrationSound = document.getElementById('celebrationSound');
+const muteKey = 'tap-to-find-sound-muted';
 
-// Simplified to use only sticker for this version
-//function generateHiddenSpots(sticker) {
-//    const spotSize = 100; // size of each hidden spot
-//    const numberOfSpots = 15; // total number of spots
-//    gameArea.innerHTML = '';
-//    const hiddenIndex = Math.floor(Math.random() * numberOfSpots);
-//    for (let i = 0; i < numberOfSpots; i++) {
-//        const spot = document.createElement('div');
-//        spot.classList.add('hiddenSpot');
-//        spot.style.top = `${Math.random() * 90}%`;
-//        spot.style.left = `${Math.random() * 90}%`;
-//        spot.style.width = `${spotSize}px`;
-//        spot.style.height = `${spotSize}px`;
-
-//        if (i === hiddenIndex) {
-//            spot.addEventListener('click', () => showWord(sticker));
-//        } else {
-//            spot.addEventListener('click', () =>
-//                //change circle color to white
-//                spot.classList.add('selected')
-//            );
-//        }
-//        gameArea.appendChild(spot);
-//    }
-//}
+let activeSticker = null;
+let roundWon = false;
+let soundMuted = false;
+try {
+    soundMuted = localStorage.getItem(muteKey) === 'true';
+} catch {
+    // Sound can still be toggled if browser storage is unavailable.
+}
 
 init();
 
 async function init() {
-    startBtn.disabled = true;
+    updateSoundToggle();
     addEventListeners();
     try {
         await loadAndBuildOptions();
-        startBtn.disabled = stickerData.length === 0;
+        startBtn.disabled = surpriseBtn.disabled = stickerData.length === 0;
         if (!stickerData.length) {
-            document.getElementById('sticker').options[0].textContent = 'No stickers available';
+            stickerSelect.options[0].textContent = 'No stickers available';
         }
     } catch (error) {
         console.error('Could not load stickers:', error);
@@ -80,85 +69,74 @@ async function loadAndBuildOptions() {
             ({ id: 'legacy-' + index, sticker: row[0], image: row[1], phrase: row[2] }));
     }
     stickerData = rows.filter(item => item.sticker && item.image);
-    const select = document.getElementById('sticker');
     stickerData.forEach(item => {
         const option = document.createElement('option');
         option.value = item.id;
         option.textContent = item.sticker;
-        select.appendChild(option);
+        stickerSelect.appendChild(option);
     });
 }
 
 function generateHiddenSpots() {
-    const spotSize = 100; // pixel size of each hidden spot
     const numberOfSpots = 15;
-    const maxAttempts = 1000; // safety net to prevent infinite loops
-    const placedSpots = [];
-    gameArea.innerHTML = '';
-
     const hiddenIndex = Math.floor(Math.random() * numberOfSpots);
+    gameArea.replaceChildren();
 
     for (let i = 0; i < numberOfSpots; i++) {
-        let attempts = 0;
-        let x, y;
-        let overlaps;
-
-        do {
-            // Generate potential position (ensure full visibility within 100%)
-            x = Math.random() * (100 - (spotSize / window.innerWidth * 100));
-            y = Math.random() * (100 - (spotSize / window.innerHeight * 100));
-
-            // Check overlap
-            overlaps = placedSpots.some(s => {
-                const dx = (x - s.x) * window.innerWidth / 100;
-                const dy = (y - s.y) * window.innerHeight / 100;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                return distance < spotSize; // overlap if too close
-            });
-
-            attempts++;
-            if (attempts > maxAttempts) {
-                console.warn("Could not place all spots without overlap.");
-                break;
-            }
-        } while (overlaps);
-
-        placedSpots.push({ x, y });
-
-        // Create spot element
-        const spot = document.createElement('div');
+        const spot = document.createElement('button');
+        spot.type = 'button';
         spot.classList.add('hiddenSpot');
-        spot.style.top = `${y}%`;
-        spot.style.left = `${x}%`;
-        //spot.style.width = `${spotSize}px`;
-        //spot.style.height = `${spotSize}px`;
+        spot.setAttribute('aria-label', 'Spot ' + (i + 1));
+        // Slightly vary the position within each cell without risking overlap.
+        spot.style.setProperty('--shift-x', (Math.random() * 30 - 15) + '%');
+        spot.style.setProperty('--shift-y', (Math.random() * 30 - 15) + '%');
 
         if (i === hiddenIndex) {
-            spot.addEventListener('click', () => showWord());
+            spot.addEventListener('click', showWord);
         } else {
             spot.addEventListener('click', () => spot.classList.add('selected'));
         }
-
         gameArea.appendChild(spot);
     }
 }
 
-function initPopup(choice) {
-    popupWord.textContent = choice.phrase;
-    popupImage.src = choice.image;
+function startRound(sticker) {
+    activeSticker = sticker;
+    roundWon = false;
+    popup.style.display = 'none';
+    popupWord.textContent = sticker.phrase;
+    popupImage.alt = sticker.sticker;
+    popupImage.src = sticker.image;
+    setupDiv.style.display = 'none';
+    gameArea.style.display = 'grid';
+    gameArea.inert = false;
+    generateHiddenSpots();
+    gameArea.firstElementChild.focus();
 }
 
 function showWord() {
-    startAnimation();
+    if (roundWon) return;
+    roundWon = true;
+    gameArea.inert = true;
     popup.style.display = 'block';
+    playAgainBtn.focus();
+    if (!soundMuted) {
+        celebrationSound.currentTime = 0;
+        celebrationSound.play().catch(() => {});
+    }
+    startAnimation();
+}
+
+function updateSoundToggle() {
+    soundToggle.setAttribute('aria-pressed', String(soundMuted));
+    soundToggle.title = soundMuted ? 'Unmute celebration sound' : 'Mute celebration sound';
+    soundToggle.firstElementChild.textContent = soundMuted ? '🔇' : '🔊';
 }
 
 function addEventListeners() {
-    // Add any additional event listeners here if needed
     startBtn.addEventListener('click', () => {
-        const sticker = stickerData.find(item => item.id === document.getElementById('sticker').value);
-
-        if (!sticker) { //!sound || !pos
+        const sticker = stickerData.find(item => item.id === stickerSelect.value);
+        if (!sticker) {
             Swal.fire({
                 icon: 'warning',
                 title: 'Hold on!',
@@ -167,14 +145,33 @@ function addEventListeners() {
             });
             return;
         }
-
-        setupDiv.style.display = 'none';
-        gameArea.style.display = 'block';
-        generateHiddenSpots();
-        initPopup(sticker);
+        startRound(sticker);
     });
 
-    closePopup.addEventListener('click', () => {
+    surpriseBtn.addEventListener('click', () => {
+        if (!stickerData.length) return;
+        startRound(stickerData[Math.floor(Math.random() * stickerData.length)]);
+    });
+
+    playAgainBtn.addEventListener('click', () => {
+        if (activeSticker) startRound(activeSticker);
+    });
+
+    chooseStickerBtn.addEventListener('click', () => {
         popup.style.display = 'none';
+        gameArea.style.display = 'none';
+        setupDiv.style.display = '';
+        stickerSelect.focus();
+    });
+
+    soundToggle.addEventListener('click', () => {
+        soundMuted = !soundMuted;
+        if (soundMuted) celebrationSound.pause();
+        updateSoundToggle();
+        try {
+            localStorage.setItem(muteKey, String(soundMuted));
+        } catch {
+            // The preference still applies for this visit.
+        }
     });
 }
