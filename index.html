@@ -13,6 +13,10 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 </head>
 <body>
+    <button id="soundToggle" type="button" aria-label="Mute celebration sound" aria-pressed="false" title="Mute celebration sound">
+        <span aria-hidden="true">🔊</span>
+    </button>
+    <audio id="celebrationSound" src="yay.mp3" preload="auto"></audio>
     <div id="setup">
         <h1>Tap To Find</h1>
         <p>Choose a sticker to begin.</p>
@@ -45,16 +49,19 @@
                 <!-- load options on page load -->
             </select>
         </div>
-        <button id="startGame">Start Game</button>
+        <button id="startGame" type="button" disabled>Start Game</button>
+        <button id="surpriseMe" type="button" disabled>Surprise Me</button>
     </div>
 
     <div id="gameArea"></div>
 
-    <div id="popup">
+    <div id="popup" role="dialog" aria-modal="true" aria-labelledby="popupWord">
         <h2 id="popupWord"></h2>
         <img id="popupImage" src="" alt="Word Image" />
-        <br />
-        <button id="closePopup" class="btn btn-secondary mt-3">Close</button>
+        <div class="roundActions">
+            <button id="playAgain" type="button">Play Again</button>
+            <button id="chooseSticker" type="button">Choose Another Sticker</button>
+        </div>
     </div>
 </body>
 </html>
