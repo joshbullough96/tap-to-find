@@ -148,7 +148,13 @@ function layoutSpots() {
 }
 
 function startRound(sticker) {
-    celebrationSound.pause();
+    if (!celebrationSound.paused) celebrationSound.pause();
+    // Start loading from a tap when the phone ignores preload.
+    if (!soundMuted &&
+        celebrationSound.readyState === HTMLMediaElement.HAVE_NOTHING &&
+        celebrationSound.networkState !== HTMLMediaElement.NETWORK_LOADING) {
+        celebrationSound.load();
+    }
     activeSticker = sticker;
     roundWon = false;
     popup.style.display = 'none';
@@ -166,13 +172,18 @@ function startRound(sticker) {
 function showWord() {
     if (roundWon) return;
     roundWon = true;
+    // Play directly from the winning tap, before changing focus.
+    if (!soundMuted) {
+        try {
+            celebrationSound.currentTime = 0;
+            celebrationSound.play().catch(error => console.warn('Celebration sound did not play:', error));
+        } catch (error) {
+            console.warn('Celebration sound did not start:', error);
+        }
+    }
     gameArea.inert = true;
     popup.style.display = 'block';
     playAgainBtn.focus();
-    if (!soundMuted) {
-        celebrationSound.currentTime = 0;
-        celebrationSound.play().catch(() => {});
-    }
     startAnimation();
 }
 
