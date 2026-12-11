@@ -21,7 +21,7 @@ async function accessToken(env) {
   const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), c => c.charCodeAt(0)),
     {name: "RSASSA-PKCS1-v1_5", hash: "SHA-256"}, false, ["sign"]);
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(assertion));
-  const res = await fetch(endpoint, { method:"POST", redirect:"error",
+  const res = await fetch(endpoint, { method:"POST", redirect:"manual",
     body:new URLSearchParams({grant_type:"urn:ietf:params:oauth:grant-type:jwt-bearer", assertion:assertion+"."+b64url(new Uint8Array(sig))}) });
   if (!res.ok) throw Error("Google authentication failed");
   const json = await res.json();
@@ -30,7 +30,7 @@ async function accessToken(env) {
   return tokenCache.value;
 }
 async function google(env, url) {
-  return fetch(url, {headers:{Authorization:"Bearer "+await accessToken(env)}, redirect:"error"});
+  return fetch(url, {headers:{Authorization:"Bearer "+await accessToken(env)}, redirect:"manual"});
 }
 export function activeStickers(rows) {
   const catalog = new Map();
