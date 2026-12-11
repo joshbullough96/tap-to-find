@@ -39,16 +39,13 @@ button {
     }
 
 #gameArea {
-    --columns: 5;
-    --rows: 3;
     --board-height: 80vh;
     --board-height: 80svh;
     display: none;
     width: 90vw;
     height: var(--board-height);
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
-    place-items: center;
+    position: relative;
+    flex-shrink: 0;
     background-color: #8a2be2;
     border-radius: 16px;
     margin-top: 20px;
@@ -57,12 +54,11 @@ button {
 
 .hiddenSpot {
     box-sizing: border-box;
-    width: min(100px, calc(90vw / var(--columns) * .72), calc(var(--board-height) / var(--rows) * .72));
+    position: absolute;
     aspect-ratio: 1;
     padding: 0;
     margin: 0;
     border-radius: 50%;
-    transform: translate(var(--shift-x), var(--shift-y));
     background-color: rgba(255, 255, 255, 0.2);
     transition: background-color 0.3s;
 }
@@ -78,18 +74,6 @@ button {
 .hiddenSpot:focus-visible {
     outline: 3px solid white;
     outline-offset: 2px;
-}
-
-#soundToggle {
-    position: fixed;
-    z-index: 2;
-    top: .5rem;
-    right: .5rem;
-    width: 44px;
-    height: 44px;
-    margin: 0;
-    padding: 0;
-    font-size: 1.25rem;
 }
 
 #popup {
@@ -134,13 +118,6 @@ button {
 
 #chooseSticker {
     background-color: #673da0;
-}
-
-@media (orientation: portrait) {
-    #gameArea {
-        --columns: 3;
-        --rows: 5;
-    }
 }
 
 @media (max-width: 768px) {

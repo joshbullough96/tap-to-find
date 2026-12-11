@@ -11,23 +11,13 @@ const stickerSelect = document.getElementById('sticker');
 const surpriseBtn = document.getElementById('surpriseMe');
 const playAgainBtn = document.getElementById('playAgain');
 const chooseStickerBtn = document.getElementById('chooseSticker');
-const soundToggle = document.getElementById('soundToggle');
-const celebrationSound = document.getElementById('celebrationSound');
-const muteKey = 'tap-to-find-sound-muted';
-
 let activeSticker = null;
 let roundWon = false;
-let soundMuted = false;
-try {
-    soundMuted = localStorage.getItem(muteKey) === 'true';
-} catch {
-    // Sound can still be toggled if browser storage is unavailable.
-}
 
 init();
+new ResizeObserver(layoutSpots).observe(gameArea);
 
 async function init() {
-    updateSoundToggle();
     addEventListeners();
     try {
         await loadAndBuildOptions();
@@ -87,16 +77,62 @@ function generateHiddenSpots() {
         spot.type = 'button';
         spot.classList.add('hiddenSpot');
         spot.setAttribute('aria-label', 'Spot ' + (i + 1));
-        // Slightly vary the position within each cell without risking overlap.
-        spot.style.setProperty('--shift-x', (Math.random() * 30 - 15) + '%');
-        spot.style.setProperty('--shift-y', (Math.random() * 30 - 15) + '%');
-
         if (i === hiddenIndex) {
             spot.addEventListener('click', showWord);
         } else {
             spot.addEventListener('click', () => spot.classList.add('selected'));
         }
         gameArea.appendChild(spot);
+    }
+}
+
+function layoutSpots() {
+    const { clientWidth: width, clientHeight: height, children: spots } = gameArea;
+    if (!width || !height || !spots.length) return;
+
+    const padding = Math.min(6, width / 20, height / 20);
+    const availableWidth = width - 2 * padding;
+    const availableHeight = height - 2 * padding;
+    const columns = width >= height ? 5 : 3;
+    const rows = Math.ceil(spots.length / columns);
+    const cellWidth = availableWidth / columns;
+    const cellHeight = availableHeight / rows;
+    const sizeLimit = window.matchMedia('(max-width: 768px)').matches ? 50 : 100;
+    const size = Math.min(sizeLimit, Math.min(cellWidth, cellHeight) * 0.76);
+    const gap = Math.min(6, size * 0.15);
+    const spacingSquared = (size + gap) ** 2;
+    const positions = [];
+
+    // Sample the entire board, not one spot per cell.
+    for (let i = 0; i < spots.length; i++) {
+        let position;
+        for (let attempt = 0; attempt < 140; attempt++) {
+            const x = Math.random() * (availableWidth - size);
+            const y = Math.random() * (availableHeight - size);
+            if (positions.every(p => (x - p.x) ** 2 + (y - p.y) ** 2 >= spacingSquared)) {
+                position = { x, y };
+                break;
+            }
+        }
+        if (!position) break;
+        positions.push(position);
+    }
+
+    // An unusually unlucky round still gets all 15 usable targets.
+    if (positions.length !== spots.length) {
+        positions.length = 0;
+        for (let i = 0; i < spots.length; i++) {
+            positions.push({
+                x: (i % columns) * cellWidth + gap / 2 + Math.random() * (cellWidth - size - gap),
+                y: Math.floor(i / columns) * cellHeight + gap / 2 + Math.random() * (cellHeight - size - gap),
+            });
+        }
+    }
+
+    for (const [index, spot] of Array.from(spots).entries()) {
+        spot.style.width = size + 'px';
+        spot.style.left = (positions[index].x + padding) + 'px';
+        spot.style.top = (positions[index].y + padding) + 'px';
     }
 }
 
@@ -108,9 +144,10 @@ function startRound(sticker) {
     popupImage.alt = sticker.sticker;
     popupImage.src = sticker.image;
     setupDiv.style.display = 'none';
-    gameArea.style.display = 'grid';
+    gameArea.style.display = 'block';
     gameArea.inert = false;
     generateHiddenSpots();
+    layoutSpots();
     gameArea.firstElementChild.focus();
 }
 
@@ -120,17 +157,7 @@ function showWord() {
     gameArea.inert = true;
     popup.style.display = 'block';
     playAgainBtn.focus();
-    if (!soundMuted) {
-        celebrationSound.currentTime = 0;
-        celebrationSound.play().catch(() => {});
-    }
     startAnimation();
-}
-
-function updateSoundToggle() {
-    soundToggle.setAttribute('aria-pressed', String(soundMuted));
-    soundToggle.title = soundMuted ? 'Unmute celebration sound' : 'Mute celebration sound';
-    soundToggle.firstElementChild.textContent = soundMuted ? '🔇' : '🔊';
 }
 
 function addEventListeners() {
@@ -162,16 +189,5 @@ function addEventListeners() {
         gameArea.style.display = 'none';
         setupDiv.style.display = '';
         stickerSelect.focus();
-    });
-
-    soundToggle.addEventListener('click', () => {
-        soundMuted = !soundMuted;
-        if (soundMuted) celebrationSound.pause();
-        updateSoundToggle();
-        try {
-            localStorage.setItem(muteKey, String(soundMuted));
-        } catch {
-            // The preference still applies for this visit.
-        }
     });
 }
