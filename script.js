@@ -11,13 +11,24 @@ const stickerSelect = document.getElementById('sticker');
 const surpriseBtn = document.getElementById('surpriseMe');
 const playAgainBtn = document.getElementById('playAgain');
 const chooseStickerBtn = document.getElementById('chooseSticker');
+const soundToggle = document.getElementById('soundToggle');
+const celebrationSound = document.getElementById('celebrationSound');
+const muteKey = 'tap-to-find-sound-muted';
+
 let activeSticker = null;
 let roundWon = false;
+let soundMuted = false;
+try {
+    soundMuted = localStorage.getItem(muteKey) === 'true';
+} catch {
+    // Sound can still be toggled if browser storage is unavailable.
+}
 
 init();
 new ResizeObserver(layoutSpots).observe(gameArea);
 
 async function init() {
+    updateSoundToggle();
     addEventListeners();
     try {
         await loadAndBuildOptions();
@@ -137,6 +148,7 @@ function layoutSpots() {
 }
 
 function startRound(sticker) {
+    celebrationSound.pause();
     activeSticker = sticker;
     roundWon = false;
     popup.style.display = 'none';
@@ -157,7 +169,17 @@ function showWord() {
     gameArea.inert = true;
     popup.style.display = 'block';
     playAgainBtn.focus();
+    if (!soundMuted) {
+        celebrationSound.currentTime = 0;
+        celebrationSound.play().catch(() => {});
+    }
     startAnimation();
+}
+
+function updateSoundToggle() {
+    soundToggle.setAttribute('aria-pressed', String(soundMuted));
+    soundToggle.title = soundMuted ? 'Unmute celebration sound' : 'Mute celebration sound';
+    soundToggle.firstElementChild.textContent = soundMuted ? '🔇' : '🔊';
 }
 
 function addEventListeners() {
@@ -185,9 +207,21 @@ function addEventListeners() {
     });
 
     chooseStickerBtn.addEventListener('click', () => {
+        celebrationSound.pause();
         popup.style.display = 'none';
         gameArea.style.display = 'none';
         setupDiv.style.display = '';
         stickerSelect.focus();
+    });
+
+    soundToggle.addEventListener('click', () => {
+        soundMuted = !soundMuted;
+        if (soundMuted) celebrationSound.pause();
+        updateSoundToggle();
+        try {
+            localStorage.setItem(muteKey, String(soundMuted));
+        } catch {
+            // The preference still applies for this visit.
+        }
     });
 }
