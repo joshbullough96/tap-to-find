@@ -108,7 +108,10 @@ function layoutSpots() {
     const rows = Math.ceil(spots.length / columns);
     const cellWidth = availableWidth / columns;
     const cellHeight = availableHeight / rows;
-    const sizeLimit = window.matchMedia('(max-width: 768px)').matches ? 50 : 100;
+    const smallTablet = window.matchMedia(
+        '(min-width: 600px) and (max-width: 768px) and (min-height: 600px) and (any-pointer: coarse)'
+    ).matches;
+    const sizeLimit = smallTablet ? 85 : window.matchMedia('(max-width: 768px)').matches ? 50 : 100;
     const size = Math.min(sizeLimit, Math.min(cellWidth, cellHeight) * 0.76);
     const gap = Math.min(6, size * 0.15);
     const spacingSquared = (size + gap) ** 2;
