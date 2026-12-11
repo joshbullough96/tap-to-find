@@ -16,7 +16,10 @@
     <button id="soundToggle" type="button" aria-label="Mute celebration sound" aria-pressed="false" title="Mute celebration sound">
         <span aria-hidden="true">🔊</span>
     </button>
-    <audio id="celebrationSound" src="celebration.mp3" preload="auto"></audio>
+    <audio id="celebrationSound" preload="auto">
+        <source src="celebration.m4a" type="audio/mp4">
+        <source src="celebration.mp3" type="audio/mpeg">
+    </audio>
     <div id="setup">
         <h1>Tap To Find</h1>
         <p>Choose a sticker to begin.</p>
@@ -66,6 +69,6 @@
 </body>
 </html>
 <script src="confetti.js" type="module"></script>
-<script src="script.js" type="module"></script>
+<script src="script.js?v=2" type="module"></script>
 
 
