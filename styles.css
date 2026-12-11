@@ -43,12 +43,13 @@ button {
     --board-height: 80svh;
     display: none;
     width: 90vw;
-    height: var(--board-height);
+    height: min(var(--board-height), calc(100vh - 64px));
+    height: min(var(--board-height), calc(100svh - 64px));
     position: relative;
     flex-shrink: 0;
     background-color: #8a2be2;
     border-radius: 16px;
-    margin-top: 20px;
+    margin-top: 48px;
     overflow: hidden;
 }
 
@@ -74,6 +75,18 @@ button {
 .hiddenSpot:focus-visible {
     outline: 3px solid white;
     outline-offset: 2px;
+}
+
+#soundToggle {
+    position: fixed;
+    z-index: 2;
+    top: .5rem;
+    right: .5rem;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    font-size: 1.25rem;
 }
 
 #popup {
