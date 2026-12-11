@@ -1,11 +1,15 @@
-﻿<!DOCTYPE html>
+---
+layout: null
+---
+{% assign asset_version = site.time | date: "%Y%m%d%H%M%S" %}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="tap-to-find-sticker-api" content="https://tap-to-find-stickers.codingwithjosh-learn.workers.dev" />
     <title>Tap To Find - Hidden Word Game</title>
-    <link href="styles.css" rel="stylesheet" />
+    <link href="styles.css?v={{ asset_version }}" rel="stylesheet" />
     <!-- SweetAlert2 (Bootstrap 5 theme) -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-bootstrap-4/bootstrap-4.min.css" rel="stylesheet">
@@ -17,8 +21,8 @@
         <span aria-hidden="true">🔊</span>
     </button>
     <audio id="celebrationSound" preload="auto">
-        <source src="celebration.m4a" type="audio/mp4">
-        <source src="celebration.mp3" type="audio/mpeg">
+        <source src="celebration.m4a?v={{ asset_version }}" type="audio/mp4">
+        <source src="celebration.mp3?v={{ asset_version }}" type="audio/mpeg">
     </audio>
     <div id="setup">
         <h1>Tap To Find</h1>
@@ -66,9 +70,8 @@
             <button id="chooseSticker" type="button">Choose Another Sticker</button>
         </div>
     </div>
+    <script src="script.js?v={{ asset_version }}" type="module"></script>
 </body>
 </html>
-<script src="confetti.js" type="module"></script>
-<script src="script.js?v=3" type="module"></script>
 
 
